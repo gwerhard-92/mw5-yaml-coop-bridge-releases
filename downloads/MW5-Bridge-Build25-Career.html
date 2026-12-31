@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MW5 · YAML Co-op Bridge · Build 25</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b141c;color:#e6edf3;font:16px/1.5 system-ui,sans-serif}
+main{width:min(720px,94%);margin:4vh auto 8vh}header{border-top:4px solid #6bddce;padding-top:1rem}
+small{font-size:.86rem;color:#82dece;letter-spacing:.08em}h1{font-size:clamp(26px,5vw,36px);margin:.4rem 0;line-height:1.16}
+p{margin:.65rem 0}section{background:#15232f;border:1px solid #344856;border-radius:10px;padding:1.15rem;margin:1.4rem 0}
+label{display:block;font-weight:650}code,output{overflow-wrap:anywhere}code{color:#abcdde;font-size:.92em}
+input{display:block;max-width:100%;margin:.5rem 0 1.15rem;font:inherit}input::file-selector-button,button,a{font:inherit;font-weight:600;cursor:pointer;border:none;border-radius:5px;padding:.6rem .9rem;background:#315067;color:white;margin-right:.65rem}
+button,a{display:inline-block;background:#84ebd7;color:#091820;text-decoration:none}
+button:disabled{opacity:.55;cursor:default}output{display:block;white-space:pre-line;margin-top:.7rem;font-size:.94rem}
+[hidden]{display:none}strong{color:#fed394}ol{padding-left:1.4rem}li{margin:.5rem 0}
+</style>
+<main>
+<header><small>MECHWARRIOR 5 · MERCENARIES &nbsp; / &nbsp; ALPHA 25</small>
+<h1>YAML Co-op Bridge für die Karriere</h1>
+<p>Erstellt eine neue ZIP für den Koop-Test mit der Steam-Version. Beide Spieler führen diesen Schritt auf ihrem eigenen PC aus. MW5 vorher schließen.</p>
+</header>
+<section>
+<label for="game">1. Spiel-PAK auswählen</label>
+<code>MW5Mercs\Content\Paks\MW5Mercs-WindowsNoEditor.pak</code>
+<input id="game" type="file" accept=".pak">
+<label for="bridge">2. Bridge-PAK aus Build 24 auswählen</label>
+<code>MW5Mercs\Mods\YamlCoopBridge\Paks\YamlCoopBridge.pak</code>
+<input id="bridge" type="file" accept=".pak">
+<button id="make" disabled>ZIP erstellen</button>
+<a id="save" hidden>Build 25 speichern</a>
+<output id="status" role="status">Die Prüfung läuft lokal. Sie liest vier kleine Abschnitte der Spiel-PAK und die Bridge. Kein Upload. Die Originaldateien bleiben unverändert.</output>
+<noscript>Bitte diese Datei lokal in Edge oder Chrome mit JavaScript öffnen.</noscript>
+</section>
+<p><strong>Vorabversion für eine entbehrliche Spielstandkopie.</strong> Der Test im Spiel steht aus. Die ZIP ist für den eigenen PC bestimmt.</p>
+<ol>
+<li>Den bisherigen Ordner <code>YamlCoopBridge</code> außerhalb von <code>Mods</code> sichern. Die neue ZIP nach <code>MW5Mercs\Mods</code> entpacken.</li>
+<li>In MW5-LOC von niedriger zu hoher Priorität YAML, Continued, Mod Options und Bridge anordnen. <b>Apply</b> drücken. Beide PCs benötigen dieselben Versionen.</li>
+<li>Der Host prüft die Angebote und verlässt <b>Edit Loadout</b>. Der Client öffnet denselben Slot. Auf beiden PCs muss <b>[B25]</b> erscheinen. Zunächst nur <b>MARKET</b> vergleichen, nichts kaufen.</li>
+<li>Bei Fehlern MW5 beenden und auf beiden PCs den gesicherten Build 24 wiederherstellen. In MW5-LOC erneut <b>Apply</b> drücken.</li>
+</ol>
+</main>
+<script>
+'use strict';
+// Build 25. Shared by the offline browser tool and the private build/tests.
+// Only read bounded slices of the owner's unmodified Steam PAK. Both inputs
+// are File/Blob objects. Never open a directory or write to an input file.
+const bridge24='9af5c01dfaca27d3c9af5c3efa33f6808e995e4ab8f2632cf6ba4027db2ac20c';
+const folder='Content/DLC1/CareerMode/StartConditions/';
+const controller='CareerModePlayerController';
+const sourceParts=[
+  [33656832,6334,'a15145259425cba8309a290cb41872d66567b86330a4b9d3234868bd959c6b0e'],
+  [2949714268,1445,'6ee8566bdf317556bc19bc99e45391c7c60f35377a0ee25a31c08f470798cd87'],
+  [33640448,4593,'eda5b7b4917709636184641a2a28b6bd414dde708791c13294a0ab752840c487'],
+  [2949463001,593,'fd96a0302c45e1844cdfca3c3bc14fd061bec47582cd702eaec77b99970623c7']
+];
+const enc=new TextEncoder(),dec=new TextDecoder();
+const bytes=n=>new Uint8Array(n);
+const view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
+const get=(b,o)=>view(b).getInt32(o,true);
+const put=(b,o,n)=>view(b).setInt32(o,n,true);
+const get64=(b,o)=>Number(view(b).getBigUint64(o,true));
+const put64=(b,o,n)=>view(b).setBigUint64(o,BigInt(n),true);
+function check(ok,msg='Unerwartetes Dateiformat. Keine ZIP erstellt.'){
+  if(!ok)throw new Error(msg);
+}
+function concat(...blocks){
+  const out=bytes(blocks.reduce((sum,b)=>sum+b.length,0));
+  let i=0;
+  for(const block of blocks){out.set(block,i);i+=block.length}
+  return out;
+}
+function u32(n){const b=bytes(4);put(b,0,n);return b}
+function str(s){const data=enc.encode(s+'\0');return concat(u32(data.length),data)}
+async function digest(b,method='SHA-256'){
+  return new Uint8Array(await crypto.subtle.digest(method,b));
+}
+async function hexHash(b){
+  return Array.from(await digest(b),n=>n.toString(16).padStart(2,'0')).join('');
+}
+async function gamePart(file,[off,len,sha]){
+  const b=new Uint8Array(await file.slice(off+53,off+53+len).arrayBuffer());
+  check(b.length===len&&await hexHash(b)===sha,'Andere MW5-Version oder falsche Datei. Die Karriere-Daten passen nicht.');
+  return b;
+}
+
+function nameRecords(header){
+  const result=new Map();
+  let q=get(header,45);
+  for(let i=0;i<get(header,41);i++){
+    const len=get(header,q),end=q+4+(len>0?len:-2*len);
+    check(len!==0&&end+4<=get(header,69));
+    if(len>0)result.set(dec.decode(header.subarray(q+4,end-1)),header.subarray(q,end+4));
+    q=end+4;
+  }
+  check(q===get(header,69));
+  return result;
+}
+
+// Keep the original class import for the actual declaring owner of the
+// post-mission UFunction and Blueprint component templates. Insert three
+// new imports and redirect *only* the inheritance and CDO/template chain.
+function careerChild(header,body,bridgeHeader){
+  const tokens=nameRecords(bridgeHeader);
+  const pkg='/Game/Objects/_common/MW5PlayerControllerDerived';
+  const cls='MW5PlayerControllerDerived_C';
+  const extraNames=concat(...[pkg,cls,'Default__'+cls].map(s=>{
+    check(tokens.has(s));return tokens.get(s);
+  }));
+  const imports=get(header,69),exports=get(header,61);
+  check(imports===3026&&exports===4510&&get(header,41)===85&&get(header,65)===53);
+  const copyImport=id=>header.slice(imports+(-id-1)*28,imports-id*28);
+  const parent=copyImport(-4),defaults=copyImport(-32),pack=copyImport(-41);
+  put(parent,16,-56);put(parent,20,86);
+  put(defaults,0,85);put(defaults,8,86);put(defaults,16,-56);put(defaults,20,87);
+  put(pack,20,85);
+  const out=concat(header.subarray(0,imports),extraNames,header.subarray(imports,exports),
+    parent,defaults,pack,header.subarray(exports));
+  const delta=out.length-header.length;
+  for(const p of [24,61,73,165,189])put(out,p,get(header,p)+delta);
+  put64(out,169,get64(header,169)+delta);
+  put(out,69,imports+extraNames.length);
+  put(out,65,56);put(out,41,88);put(out,117,88);
+  function replace(b,p,old,value){check(get(b,p)===old);put(b,p,value)}
+  // CDO subobjects exist on the new direct parent as well.
+  for(const id of [33,34,35,36,37,48])replace(out,get(out,69)+(id-1)*28+16,-32,-55);
+  const eo=get(out,61);
+  for(let i=0;i<13;i++){
+    const pos=eo+i*104+36;
+    put64(out,pos,get64(out,pos)+delta);
+  }
+  replace(out,eo+104+4,-4,-54);       // FObjectExport.SuperIndex
+  replace(out,eo+208+8,-32,-55);      // CDO TemplateIndex
+  const serial=body.slice();
+  replace(serial,get64(out,eo+104+36)-out.length+70,-4,-54); // UStruct.SuperStruct
+  // The function's own load dependencies (first 14) still require the
+  // original class. Class, CDO and component creation now require Derived.
+  const pre=get(out,189);
+  let changed=0;
+  for(let j=14;j<get(out,185);j++){
+    const p=pre+j*4,id=get(out,p);
+    if(id===-4||id===-32){put(out,p,id===-4?-54:-55);changed++}
+  }
+  check(changed===17&&pre+104*4===out.length&&get64(out,169)===out.length+serial.length-4);
+  return [out,serial];
+}
+
+// UE 4.26 PAK v11, uncompressed entries. Preserve all old record locations,
+// mount, seed and pruned directory. Extend both indexes with the same pair.
+function pathHash(name,seed){
+  let h=14695981039346656037n+seed;
+  for(const c of name.toLowerCase()){
+    const n=c.charCodeAt(0);
+    check(n<128);
+    h=BigInt.asUintN(64,(h^BigInt(n))*1099511628211n);
+    h=BigInt.asUintN(64,h*1099511628211n);
+  }
+  return h;
+}
+async function record(data){
+  const entry=bytes(53);
+  put64(entry,8,data.length);put64(entry,16,data.length);
+  entry.set(await digest(data,'SHA-1'),28);
+  return concat(entry,data);
+}
+async function makePak(pak,pair){
+  const footer=pak.slice(-221);
+  check(get(footer,17)===0x5a6f12e1&&get(footer,21)===11);
+  const first=get64(footer,25);
+  const idx=pak.subarray(first,first+get64(footer,33));
+  check(get(idx,23)===30&&get(idx,115)===360&&idx.length===483);
+  const arena=pak.slice(0,first),slot=get(idx,119+17*12+4);
+  const script=arena.subarray(slot+53,slot+53+get(idx,119+17*12+8));
+  let count=0;
+  for(let i=0;i<script.length-4;i++){
+    if(script[i]===66&&script[i+1]===50&&script[i+2]===52&&
+      (script[i+3]===93||script[i+3]===32)){
+      script[i+2]=53;count++;
+    }
+  }
+  check(count===19);
+  arena.set(await digest(script,'SHA-1'),slot+28);
+  const paths=pak.subarray(get64(idx,39),get64(idx,79));
+  const directory=pak.subarray(get64(idx,79),get64(idx,79)+get64(idx,87));
+  check(get(paths,0)===30&&get(directory,0)===18);
+  const payloads=[arena],locs=[],hashes=[],names=[];
+  const seed=view(idx).getBigUint64(27,true);
+  let offset=first;
+  for(const [i,suffix] of ['.uasset','.uexp'].entries()){
+    const name=controller+suffix,key=360+12*i,hashEntry=bytes(12);
+    put64(hashEntry,0,pathHash(folder+name,seed));put(hashEntry,8,key);
+    hashes.push(hashEntry);names.push(str(name),u32(key));
+    locs.push(u32(0xe0000000),u32(offset),u32(pair[i].length));
+    const r=await record(pair[i]);payloads.push(r);offset+=r.length;
+  }
+  const both=concat(idx.subarray(0,479),...locs,u32(0));
+  put(both,23,32);put(both,115,384);
+  const ph=concat(u32(32),paths.subarray(4,364),...hashes,paths.subarray(364));
+  const dir=concat(u32(21),directory.subarray(4),str('Content/DLC1/'),u32(0),
+    str('Content/DLC1/CareerMode/'),u32(0),str(folder),u32(2),...names);
+  let at=offset+both.length;
+  for(const [pos,block] of [[39,ph],[79,dir]]){
+    put64(both,pos,at);put64(both,pos+8,block.length);
+    both.set(await digest(block,'SHA-1'),pos+16);
+    at+=block.length;
+  }
+  put64(footer,25,offset);put64(footer,33,both.length);
+  footer.set(await digest(both,'SHA-1'),41);
+  return concat(...payloads,both,ph,dir,footer);
+}
+
+async function createCareerPak(game,bridge){
+  check(game?.size===106548149384,'Bitte die passende MW5Mercs-WindowsNoEditor.pak auswählen. Diese Version unterstützt nur den geprüften Steam-Build.');
+  check(bridge?.size===1844695,'Bitte die YamlCoopBridge.pak aus Build 24 auswählen.');
+  const pak=new Uint8Array(await bridge.arrayBuffer());
+  check(await hexHash(pak)===bridge24,'Die Bridge entspricht nicht Build 24. Bitte die veröffentlichte Version verwenden.');
+  const [header,body]=await Promise.all(sourceParts.map(part=>gamePart(game,part)));
+  const result=await makePak(pak,careerChild(header,body,pak.subarray(252,252+34409)));
+  check(await hexHash(result)==='319bd41bd44ca58c10befcaccb1d72aed17907d51f3b66285dbf58c3812a0d60',
+    'Die Prüfsumme der erzeugten PAK stimmt nicht. Keine ZIP erstellt.');
+  return result;
+}
+
+// Fixed three-file, stored ZIP. No external compressor, runtime or path input.
+function careerZip(pak,manifest,options){
+  const parts=[['mod.json',enc.encode(manifest)],['Paks/YamlCoopBridge.pak',pak],
+    ['Resources/gui_config.ini',enc.encode(options)]];
+  const chunks=[],central=[];
+  let offset=0;
+  for(const [suffix,content] of parts){
+    const name=enc.encode('YamlCoopBridge/'+suffix);
+    let crc=0xffffffff;
+    for(const c of content){
+      crc^=c;
+      for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+    }
+    const fields=bytes(26);
+    fields[0]=20;
+    view(fields).setUint16(8,((2026-1980)<<9)|(12<<5)|31,true);
+    put(fields,10,~crc);put(fields,14,content.length);put(fields,18,content.length);
+    view(fields).setUint16(22,name.length,true);
+    chunks.push(u32(0x04034b50),fields,name,content);
+    central.push(u32(0x02014b50),Uint8Array.of(20,0),fields,bytes(10),u32(offset),name);
+    offset+=30+name.length+content.length;
+  }
+  const dir=concat(...central),end=bytes(22);
+  put(end,0,0x06054b50);end[8]=end[10]=parts.length;
+  put(end,12,dir.length);put(end,16,offset);
+  return concat(...chunks,dir,end);
+}
+
+const bundle={"meta":"{\n  \"displayName\": \"YAML Co-op Bridge | Build 25 | Career Test\",\n  \"version\": \"0.3.0-alpha.19\",\n  \"buildNumber\": 25,\n  \"description\": \"Experimental Career controller support. Use Build 25 on both PCs and check [B25] in the slot title. Disposable saves only.\",\n  \"author\": \"Local development\",\n  \"authorURL\": \"\",\n  \"defaultLoadOrder\": 14,\n  \"gameVersion\": \"1.16.76\",\n  \"manifest\": [\n    \"/Game/UI/FrontEnd/Marketplace/Components/MarketEquipmentListBase.uasset\",\n    \"/Game/UI/FrontEnd/Starmap/StarSystemLocationInfo.uasset\",\n    \"/Game/UI/FrontEnd/SystemIntel/StarSystemIntelButton.uasset\",\n    \"/Game/Objects/_common/MW5PlayerControllerDerived.uasset\",\n    \"/Game/UI/FrontEnd/MechManagement/MechColdStorageWidget.uasset\",\n    \"/Game/UI/FrontEnd/MechManagement/MechStorageSlot.uasset\",\n    \"/Game/UI/FrontEnd/HomeScreen/TimelineDialogBox/TimelineDialogBox.uasset\",\n    \"/Game/UI/FrontEnd/Mechlab/Components/MarketLoadoutItemPanelWidget.uasset\",\n    \"/Game/UI/FrontEnd/Mechlab/Components/MechLabEquipPanel.uasset\",\n    \"/Game/UI/FrontEnd/Mechlab/MechlabWidget.uasset\",\n    \"/Game/UI/FrontEnd/Marketplace/MarketWeaponScreen.uasset\",\n    \"/Game/UI/FrontEnd/Marketplace/BuySellMultipleDialog.uasset\",\n    \"/Game/UI/FrontEnd/Marketplace/MarketBattleMechScreen.uasset\",\n    \"/Game/UI/FrontEnd/Starmap/StarmapCallToActionCallout.uasset\",\n    \"/Game/DLC1/CareerMode/StartConditions/CareerModePlayerController.uasset\"\n  ]\n}\n","settings":"{\n  \"ConfigSection\": \"YamlCoopBridge\",\n  \"DisplayName\": \"YAML Co-op Bridge\",\n  \"UIElements\": [\n    {\n      \"Category\": \"Host permissions\",\n      \"Collapsed\": false,\n      \"Elements\": [\n        {\n          \"Type\": \"Toggle\",\n          \"Name\": \"Mission preview\",\n          \"Var\": \"MissionPreview\",\n          \"Default\": false,\n          \"Tooltip\": \"Share a filtered summary of public missions on the Intel button. Requires player permission and an unfogged system.\"\n        },\n        {\n          \"Type\": \"Toggle\",\n          \"Name\": \"Send to Cold Storage\",\n          \"Var\": \"StoreMech\",\n          \"Default\": false,\n          \"Tooltip\": \"Let authorized clients store an eligible active Mech. This can strip equipment.\"\n        },\n        {\n          \"Type\": \"Toggle\",\n          \"Name\": \"Return to a Mech Bay\",\n          \"Var\": \"RestoreMech\",\n          \"Default\": false,\n          \"Tooltip\": \"Let authorized clients return a stored Mech to an empty unlocked bay.\"\n        },\n        {\n          \"Type\": \"Toggle\",\n          \"Name\": \"Full Trust (bridge actions)\",\n          \"Var\": \"FullTrust\",\n          \"Default\": false,\n          \"Tooltip\": \"Allow mission previews and both storage actions for authorized players. Game permissions, inventory checks and transfer limits still apply. Time requests remain separate.\"\n        },\n        {\n          \"Type\": \"Toggle\",\n          \"Name\": \"Allow wait requests\",\n          \"Var\": \"RequestWait\",\n          \"Default\": false,\n          \"Tooltip\": \"Let a permitted client propose the next visible event while your timeline is open. Only the host can confirm. Full Trust does not enable this option.\"\n        },\n        {\n          \"Type\": \"Toggle\",\n          \"Name\": \"Allow Mechlab purchases\",\n          \"Var\": \"LabBuy\",\n          \"Default\": false,\n          \"Tooltip\": \"Allow permitted clients to buy one weapon or equipment item from the Mechlab. Keep the host cart empty. Full Trust does not enable purchases.\"\n        },\n        {\n          \"Type\": \"Toggle\",\n          \"Name\": \"Allow weapon and equipment trading\",\n          \"Var\": \"ItemTrade\",\n          \"Default\": false,\n          \"Tooltip\": \"Allow permitted clients to buy or sell up to 100 identical items per market order. Full Trust does not enable this option.\"\n        },\n        {\n          \"Type\": \"Toggle\",\n          \"Name\": \"Allow Mech trading\",\n          \"Var\": \"MechTrade\",\n          \"Default\": false,\n          \"Tooltip\": \"Allow permitted clients to buy or sell one Mech, including sales from Cold Storage. Full Trust does not enable this option.\"\n        }\n      ]\n    }\n  ]\n}\n","archive":"YamlCoopBridge-Build25-Career-319BD41BD44C.zip"};
+const element=id=>document.getElementById(id);
+const game=element('game'),bridge=element('bridge'),run=element('make'),save=element('save'),statusBox=element('status');
+let previous;
+function resetSelection(){
+  if(previous)URL.revokeObjectURL(previous);
+  previous=undefined;save.hidden=true;save.removeAttribute('href');
+  run.disabled=!(game.files.length&&bridge.files.length);
+  statusBox.textContent=run.disabled?'Bitte beide Dateien auswählen.':'Bereit zur Prüfung.';
+}
+for(const input of [game,bridge])input.addEventListener('change',resetSelection);
+run.addEventListener('click',async()=>{
+  resetSelection();
+  game.disabled=bridge.disabled=run.disabled=true;
+  statusBox.textContent='Prüfe die Dateien und erstelle die ZIP …';
+  try{
+    if(!globalThis.crypto?.subtle)throw new Error('Bitte die HTML-Datei lokal in Edge oder Chrome öffnen.');
+    const pak=await createCareerPak(game.files[0],bridge.files[0]);
+    const zip=careerZip(pak,bundle.meta,bundle.settings);
+    const sha=await hexHash(zip);
+    previous=URL.createObjectURL(new Blob([zip],{type:'application/zip'}));
+    save.download=bundle.archive;save.href=previous;save.hidden=false;
+    statusBox.textContent='PAK geprüft. Speichere die ZIP und folge den Schritten unten.\nSHA-256 der ZIP  '+sha;
+  }catch(e){statusBox.textContent=e.message}
+  finally{game.disabled=bridge.disabled=run.disabled=false}
+});
+</script>
+</html>
