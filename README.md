@@ -1,6 +1,6 @@
 # YAML Co-op Bridge für MechWarrior 5: Mercenaries
 
-**[Build 24 herunterladen (ZIP)](https://raw.githubusercontent.com/gwerhard-92/mw5-yaml-coop-bridge-releases/main/downloads/YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip)** · [Build 23](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.17) · [Build 22](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.16) · [Build 21](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.15) · [Build 20](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.14)
+**[Build 24 herunterladen (ZIP)](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.18/YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip)** · [Release und Prüfsumme](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.18) · [Build 23](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.17) · [Build 22](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.16) · [Build 21](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.15) · [Build 20](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.14)
 
 **Build 24 · Vorabversion für den Koop-Test**
 
@@ -19,7 +19,7 @@ Nutzt dieselbe englische Spielversion und dieselben DLCs. Aktiviert für den ers
 | 5 | [Yet Another Mechlab (YAML)](https://www.nexusmods.com/mechwarrior5mercenaries/mods/459?tab=files) | 0.99.4.5 · Build 3581 |
 | 9 | [Co-op Unlocked Continued](https://www.nexusmods.com/mechwarrior5mercenaries/mods/1449?tab=files) | Build 9 |
 | 13 | [Mod Options](https://www.nexusmods.com/mechwarrior5mercenaries/mods/537?tab=files) | 1.2.2 · Build 38 |
-| 14 | [YAML Co-op Bridge](https://raw.githubusercontent.com/gwerhard-92/mw5-yaml-coop-bridge-releases/main/downloads/YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip) | 0.3.0-alpha.18 · Build 24 |
+| 14 | [YAML Co-op Bridge](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.18/YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip) | 0.3.0-alpha.18 · Build 24 |
 
 1. Öffnet im Spiel unter **Mods** den Modordner und beendet MW5. Verschiebt alte Bridge-Ordner aus `Mods`. Lasst das ursprüngliche Co-op Unlocked und den alten Kompatibilitätspatch deaktiviert.
 2. Entpackt die Spielpakete jeweils in einen eigenen Ordner. Prüft den Pfad `Mods\YamlCoopBridge\mod.json`. Quellarchive und Editor braucht ihr nicht.
