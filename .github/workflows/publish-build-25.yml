@@ -1,0 +1,42 @@
+name: Publish Build 25 prerelease
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-build-25.yml']
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'gwerhard-92/mw5-yaml-coop-bridge-releases' && github.event.before == '1ada4d90dc0d11d9fef1ecb5a2f974141cb4c645'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_REPO: gwerhard-92/mw5-yaml-coop-bridge-releases
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify the exact offline builder and publish the prerelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          asset='MW5-Bridge-Build25-Career.html'
+          gh api "repos/$GH_REPO/git/blobs/cbc64b99f551b9a5193e8afc19a25e437551749a" --jq .content | base64 --decode > "$asset"
+          echo '083540966c50028dc55bd967b95e8de709ac697680554538b49e24a8c464923b  MW5-Bridge-Build25-Career.html' | sha256sum --check
+          cat > notes.md <<'END_RELEASE_NOTES'
+          **Karriere-Vorabversion für `B24 - LOCAL PC CAST FAILED`.** Der Karrieremodus verwendet einen eigenen Spielercontroller. Build 25 verbindet ihn mit den vorhandenen Bridge-Funktionen. Kaufprüfungen und Sternenkartenfenster bleiben unverändert. Die Offline-Prüfung ist bestanden. Ein Test im Spiel steht aus.
+          
+          **Unter Assets die Datei `MW5-Bridge-Build25-Career.html` herunterladen.** Das Werkzeug erstellt die ZIP auf jedem PC lokal aus der geprüften Steam-Version und Build 24. Es enthält keine Spieldateien. Die automatisch angebotenen Quellcodearchive sind keine installierbaren Mods.
+          
+          1. MW5 schließen. Die HTML-Datei lokal in Edge oder Chrome öffnen. `MW5Mercs\Content\Paks\MW5Mercs-WindowsNoEditor.pak` und die `YamlCoopBridge.pak` aus [Build 24](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.18/YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip) auswählen. **ZIP erstellen** und **Build 25 speichern** anklicken.
+          2. Den bisherigen Bridge-Ordner außerhalb von `Mods` sichern und die erzeugte ZIP nach `MW5Mercs\Mods` entpacken. In MW5-LOC von niedriger zu hoher Priorität YAML, Continued, Mod Options, Bridge anordnen. **Apply** drücken.
+          3. Mit identischen Paketen und einer entbehrlichen Karriere testen. Der Host verlässt **Edit Loadout**. Beide prüfen **[B25]** am selben Slot. Zuerst nur Angebote, Preise und Mengen unter **MARKET** vergleichen. Bei leerer Liste die Meldung direkt und nach zwölf Sekunden festhalten. Bei unklarer Buchung keinen weiteren Kauf versuchen.
+          
+          [Anleitung, Test und Rückkehr zu Build 24](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases#readme)
+          
+          **SHA-256 des Werkzeugs** `083540966c50028dc55bd967b95e8de709ac697680554538b49e24a8c464923b`
+          
+          **SHA-256 der lokal erzeugten ZIP** `422cdaea68fba99e03dda819575826a5eb6ab3f7d228925ca5c671dd1b64f17f`
+          END_RELEASE_NOTES
+          gh release create 'v0.3.0-alpha.19' "$asset" --repo "$GH_REPO" --target '1ada4d90dc0d11d9fef1ecb5a2f974141cb4c645' --prerelease --latest=false --title 'Build 25 · Karrieremodus im Koop-Mechlab' --notes-file notes.md
