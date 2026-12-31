@@ -8,7 +8,7 @@
 
 Nutzt dieselbe englische Spielversion und dieselben DLCs. Aktiviert für den ersten Test nur diese vier Mods. Die höchste Zahl lädt zuletzt.
 
-| Priorität | Mod und Download | Version |
+| Standard (oLO) | Mod und Download | Version |
 |---:|---|---|
 | 5 | [Yet Another Mechlab (YAML)](https://www.nexusmods.com/mechwarrior5mercenaries/mods/459?tab=files) | 0.99.4.5 · Build 3581 |
 | 9 | [Co-op Unlocked Continued](https://www.nexusmods.com/mechwarrior5mercenaries/mods/1449?tab=files) | Build 9 |
@@ -17,7 +17,22 @@ Nutzt dieselbe englische Spielversion und dieselben DLCs. Aktiviert für den ers
 
 1. Öffnet im Spiel unter **Mods** den Modordner und beendet MW5. Verschiebt alte Bridge-Ordner aus `Mods`. Lasst das ursprüngliche Co-op Unlocked und den alten Kompatibilitätspatch deaktiviert.
 2. Entpackt die Spielpakete jeweils in einen eigenen Ordner. Prüft den Pfad `Mods\YamlCoopBridge\mod.json`. Quellarchive und Editor braucht ihr nicht.
-3. Aktiviert die Mods, prüft die Reihenfolge und startet MW5 neu.
+3. Aktiviert die Mods in eurem Modmanager oder im Spiel. Prüft die Reihenfolge auf beiden PCs und startet MW5 neu.
+
+## Mit MW5 Load Order Configurator
+
+[MW5-LOC](https://www.nexusmods.com/mechwarrior5mercenaries/mods/1085?tab=description) ist ein separates Werkzeug. **LO** zeigt die aktuelle Reihenfolge, **oLO** die ursprünglichen Werte. Die LO-Zahlen dürfen abweichen. Vergleicht die vier aktiven Mods von oben nach unten.
+
+| Oben steht | Reihenfolge von oben nach unten |
+|---|---|
+| **Low priority** | YAML → Continued → Mod Options → Bridge |
+| **High priority** | Bridge → Mod Options → Continued → YAML |
+
+**Optionaler Import für den Koop-Test** · Schließt zuvor MW5. Die vier Mods müssen bereits installiert sein.
+
+1. Sichert die bisherige Auswahl mit **File → Export load order**. Der Import deaktiviert andere Mods.
+2. Kopiert den gesamten [Inhalt der Importdatei](https://raw.githubusercontent.com/gwerhard-92/mw5-yaml-coop-bridge-releases/main/MW5-LOC-Build-20.txt) einschließlich der geschweiften Klammern. Wählt **File → Import load order → Paste → Import**.
+3. Prüft alle vier Einträge und klickt auf **Apply**. Wenn ein Ordner fehlt oder anders heißt, sortiert die vier Mods von Hand. Die Bridge hat die höchste Priorität.
 
 ## Koop-Kurztest
 

@@ -1,0 +1,6 @@
+{
+  "YamlCoopBridge": true,
+  "ModOptions": true,
+  "CoopUnlocked": true,
+  "YetAnotherMechlab": true
+}
