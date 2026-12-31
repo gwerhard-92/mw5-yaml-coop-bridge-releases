@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>MW5 · Bridge prüfen</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:48rem;padding:clamp(1rem,5vw,4rem);font:1rem/1.6 system-ui;color:#eaf1fa;background:#101823}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.2;margin:.4rem 0 1rem}
+strong{color:#7ee4d9}section,pre{background:#192637;padding:1.25rem;border-radius:.65rem}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;border-left:.3rem solid #7ee4d9;font:1rem/1.55 ui-monospace,monospace}
+input{display:block;width:100%;margin-top:.7rem}input::file-selector-button{font:inherit;font-weight:650;cursor:pointer;padding:.6rem 1rem;color:#102129;background:#7ee4d9;border:0;border-radius:.4rem}
+small{display:block;margin-top:1rem;color:#b5c6da}code{color:#d9e8fe}
+</style>
+<main>
+<strong>MW5 MERCENARIES · KOOP</strong>
+<h1>Ist die richtige Bridge aktiv?</h1>
+<p>Öffne in MW5 über <b>Mods → Open Mod Folder</b> den Modordner. Wähle hier den gesamten Ordner <code>Mods</code> aus. Führe die Prüfung auf beiden PCs aus und vergleiche die Ergebnisse.</p>
+<section><label>Lokaler Modordner<input id="mods" type="file" webkitdirectory multiple></label>
+<small>Der Browser kann „Hochladen“ anzeigen. Die Prüfung läuft offline. Sie liest Modlisten, Modbeschreibungen und die Bridge-PAK. Die Seite sendet keine Daten und ändert keine Dateien.</small></section>
+<pre id="result" aria-live="polite">Noch kein Ordner ausgewählt.</pre>
+<p>Prüfe nach einem Neustart im Spiel auch den Slot-Titel. Er sollte bei Build 23 mit <strong>[B23]</strong> beginnen. Die Dateien auf der Festplatte allein zeigen nicht, welches Widget gerade im Spiel läuft.</p>
+</main>
+<script>
+'use strict';
+const known={"6A55ADEB64B3A0DC667C6EA8BCC7AF3BE47EF7570A26C7F3AE6781522FD3D93E":20,"8D06463D5188A371693B0CA540986C3672862D0EE0A3AB4245F906E2361B8E14":21,"86AB2D21021C38A2B549AEA6C017E9B561B1C153FBBDE8B3149828E62E59F036":22,"E4F76358AFF6972A158631A6B35920F71178CEE17F36DC5C6248DE473803F237":23};
+async function inspectMods(files){
+  const mods=['YetAnotherMechlab','CoopUnlocked','ModOptions','YamlCoopBridge'];
+  const builds=[3581,9,38,23];
+  const out=[],problems=[],entries=new Map();
+  for(const f of files){
+    const p=f.webkitRelativePath.split('/').slice(1).join('/').toLowerCase();
+    if(!p)continue;
+    if(entries.has(p))problems.push('Doppelter Dateipfad im Ordner.');
+    entries.set(p,f);
+  }
+  async function json(p){
+    const f=entries.get(p);
+    if(!f||f.size>8*1024*1024)return null;
+    try{return JSON.parse((await f.text()).replace(/^\uFEFF/,''))}catch{return null}
+  }
+  const get=(o,key)=>Object.entries(o||{}).find(([name])=>name.toLowerCase()===key.toLowerCase())?.[1];
+  const config=await json('modlist.json');
+  const status=get(config,'modStatus')??config;
+  if(!config)problems.push('modlist.json fehlt oder ist unlesbar. Den Ordner Mods auswählen.');
+  const orders=[];
+  for(const [i,name] of mods.entries()){
+    const data=await json(name.toLowerCase()+'/mod.json');
+    if(!data){problems.push(name+' fehlt oder liegt im falschen Unterordner.');continue}
+    const s=get(status,name);
+    const enabled=typeof s==='boolean'?s:(get(s,'bEnabled')??get(s,'enabled'));
+    const state=enabled===true?'aktiv':enabled===false?'aus':'Aktivität unbekannt';
+    const explicit=get(s,'loadOrder');
+    const order=explicit??get(data,'defaultLoadOrder');
+    const build=get(data,'buildNumber');
+    out.push(name+' · '+state+' · Build '+(Number.isInteger(build)?build:'?')+' · '+(explicit==null?'Standard ':'LO ')+(Number.isInteger(order)?order:'?'));
+    if(enabled!==true)problems.push(name+' in MW5-LOC prüfen.');
+    if(build!==builds[i])problems.push(name+' benötigt Build '+builds[i]+'.');
+    if(i===0&&get(data,'version')!=='0.99.4.5')problems.push('YAML 0.99.4.5 benötigt.');
+    orders.push(order);
+  }
+  if(orders.length===4&&orders.every(Number.isInteger)){
+    if(orders.some((n,i)=>i>0&&n<=orders[i-1]))problems.push('Ladereihenfolge prüfen. Die Bridge benötigt die höchste Priorität.');
+  }else problems.push('Reihenfolge in MW5-LOC abgleichen.');
+  const other=Object.entries(status||{}).filter(([id,o])=>!mods.some(n=>n.toLowerCase()===id.toLowerCase())&&
+    (o===true||(get(o,'bEnabled')??get(o,'enabled'))===true));
+  if(other.length)problems.push('Weitere aktive Einträge prüfen ('+other.length+').');
+  const candidates=[...entries.keys()].filter(p=>p.endsWith('/yamlcoopbridge.pak'));
+  const pak=entries.get('yamlcoopbridge/paks/yamlcoopbridge.pak');
+  if(candidates.length>1)problems.push('Mehrere Bridge-PAKs im Modordner gefunden.');
+  if(!pak||pak.size>16*1024*1024)problems.push('Bridge-PAK fehlt am erwarteten Ort oder ist ungewöhnlich groß.');
+  else{
+    const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await pak.arrayBuffer()))]
+      .map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const version=known[digest];
+    out.push('Bridge-PAK · '+(version?'Build '+version:'unbekannt')+' · '+digest.slice(0,12));
+    if(version!==23)problems.push('Bridge-Ordner vollständig durch Build 23 ersetzen.');
+  }
+  out.push('',...(problems.length?problems:['Die geprüften Angaben passen zu Build 23.']));
+  out.push('Priorität von niedrig nach hoch','YAML → Continued → Mod Options → Bridge');
+  return out.join('\n');
+}
+let generation=0;
+const input=document.getElementById('mods'),report=document.getElementById('result');
+input.addEventListener('change',async()=>{
+  const current=++generation;
+  report.textContent='Prüfe Dateien …';
+  try{
+    const result=await inspectMods([...input.files]);
+    if(current===generation)report.textContent=result;
+  }catch{if(current===generation)report.textContent='Dateien konnten nicht gelesen werden. Bitte in aktuellem Chrome oder Edge öffnen und den Mods-Ordner wählen.'}
+});
+</script>
+</html>

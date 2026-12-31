@@ -1,10 +1,10 @@
 # YAML Co-op Bridge für MechWarrior 5: Mercenaries
 
-**[Build 22 herunterladen (ZIP)](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.16/YamlCoopBridge-Build22-HostSync-YAML-0.99.4.5-Alpha-86AB2D21021C.zip)** · [Release und Prüfsumme](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.16) · [Build 21](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.15) · [Build 20](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.14)
+**[Build 23 herunterladen (ZIP)](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.17/YamlCoopBridge-Build23-Slots-YAML-0.99.4.5-Alpha-E4F76358AFF6.zip)** · [Release und Prüfsumme](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.17) · [Build 22](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.16) · [Build 21](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.15) · [Build 20](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.14)
 
-**Build 22 für den Koop-Test.** Der Client fragt die Mechlab-Angebote beim Host ab und kann ihm auf der Sternenkarte ein Ziel vorschlagen. Der Host prüft Käufe und entscheidet über Reisen. 352 Offline-Tests im Paketlauf bestanden. Der Zwei-PC-Test steht aus. Sichert eure Spielstände und verwendet eine entbehrliche Testkampagne.
+**Build 23 für den Koop-Test.** Beim Öffnen eines gültigen Waffen- oder Ausrüstungsslots sollte auf beiden PCs **[B23]** vor dem Slot-Titel stehen. Der Client liest die Angebote vom Host. Die Bridge verwendet den lokalen Spieler auch bei eingebetteten Fenstern ohne eigenen Spielerbezug. 396 Offline-Tests im Paketlauf bestanden. Der Zwei-PC-Test steht aus. Sichert eure Spielstände und verwendet eine entbehrliche Testkampagne.
 
-**Wechsel auf Build 22.** Beide Spiele schließen. Den bisherigen Ordner `YamlCoopBridge` aus `Mods` verschieben und die neue ZIP auf beiden PCs komplett entpacken. Keine Builds mischen. Die drei übrigen Mods und ihre Reihenfolge bleiben gleich.
+**Wechsel auf Build 23.** Beide Spiele schließen. Den bisherigen Ordner `YamlCoopBridge` aus `Mods` verschieben und die neue ZIP auf beiden PCs komplett entpacken. Keine Builds mischen. Die drei übrigen Mods und ihre Reihenfolge bleiben gleich.
 
 ## Auf beiden PCs installieren
 
@@ -15,7 +15,7 @@ Nutzt dieselbe englische Spielversion und dieselben DLCs. Aktiviert für den ers
 | 5 | [Yet Another Mechlab (YAML)](https://www.nexusmods.com/mechwarrior5mercenaries/mods/459?tab=files) | 0.99.4.5 · Build 3581 |
 | 9 | [Co-op Unlocked Continued](https://www.nexusmods.com/mechwarrior5mercenaries/mods/1449?tab=files) | Build 9 |
 | 13 | [Mod Options](https://www.nexusmods.com/mechwarrior5mercenaries/mods/537?tab=files) | 1.2.2 · Build 38 |
-| 14 | [YAML Co-op Bridge](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.16/YamlCoopBridge-Build22-HostSync-YAML-0.99.4.5-Alpha-86AB2D21021C.zip) | 0.3.0-alpha.16 · Build 22 |
+| 14 | [YAML Co-op Bridge](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.17/YamlCoopBridge-Build23-Slots-YAML-0.99.4.5-Alpha-E4F76358AFF6.zip) | 0.3.0-alpha.17 · Build 23 |
 
 1. Öffnet im Spiel unter **Mods** den Modordner und beendet MW5. Verschiebt alte Bridge-Ordner aus `Mods`. Lasst das ursprüngliche Co-op Unlocked und den alten Kompatibilitätspatch deaktiviert.
 2. Entpackt die Spielpakete jeweils in einen eigenen Ordner. Prüft den Pfad `Mods\YamlCoopBridge\mod.json`. Quellarchive und Editor braucht ihr nicht.
@@ -33,23 +33,31 @@ Nutzt dieselbe englische Spielversion und dieselben DLCs. Aktiviert für den ers
 **Optionaler Import für den Koop-Test** · Schließt zuvor MW5. Die vier Mods müssen bereits installiert sein.
 
 1. Sichert die bisherige Auswahl mit **File → Export load order**. Der Import deaktiviert andere Mods.
-2. Kopiert den gesamten [Inhalt der Importdatei für Build 22](https://raw.githubusercontent.com/gwerhard-92/mw5-yaml-coop-bridge-releases/main/MW5-LOC-Build-22.txt) einschließlich der geschweiften Klammern. Wählt **File → Import load order → Paste → Import**.
+2. Kopiert den gesamten [Inhalt der Importdatei für Build 23](https://raw.githubusercontent.com/gwerhard-92/mw5-yaml-coop-bridge-releases/main/MW5-LOC-Build-23.txt) einschließlich der geschweiften Klammern. Wählt **File → Import load order → Paste → Import**.
 3. Prüft alle vier Einträge und klickt auf **Apply**. Wenn ein Ordner fehlt oder anders heißt, sortiert die vier Mods von Hand. Die Bridge hat die höchste Priorität.
 
-## Zuerst die Mechlab-Liste prüfen
+## Installation ohne Spielprotokoll prüfen
+
+Die [lokale Bridge-Prüfung](MW5-Bridge-Check.html) auf GitHub mit **Download raw file** herunterladen und die HTML-Datei lokal in Edge oder Chrome öffnen. Den gesamten Ordner **Mods** wählen. Das funktioniert offline. Die Seite vergleicht die Bridge-PAK mit den veröffentlichten Builds 20 bis 23 und zeigt die aus den Moddateien erkennbaren Prioritäten. Prüft zusätzlich die aktive Reihenfolge in MW5-LOC und die Kennung im Spiel.
+
+## Mechlab testen
 
 1. Der Host erteilt dem Client die Spielberechtigungen und aktiviert **Mod Options → YAML Co-op Bridge → Allow Mechlab purchases**. Den Host-Warenkorb leeren, die Zeit anhalten und keine Mission bereitstellen.
 2. Der Host öffnet z. B. beim CN9-A einen **MISSILE SLOT**, merkt sich Angebote, Mengen und Preise und schließt **Edit Loadout**. Den gleichen Mech immer nacheinander öffnen. Die Bridge reserviert ihn für einen Spieler.
-3. Der Client öffnet ohne vorherigen Marktbesuch denselben Slot. Bis zu 12 Sekunden warten. Die Angebote unter **MARKET** mit den Hostwerten vergleichen. Bei leerer Liste den genauen Text festhalten.
+3. Der Client öffnet ohne vorherigen Marktbesuch denselben Slot. Auf **[B23]** im Slot-Titel achten und bis zu 12 Sekunden warten. Die Angebote unter **MARKET** mit den Hostwerten vergleichen. Auch einen Ausrüstungsslot mit passenden Angeboten prüfen. Bei leerer Liste den genauen Text festhalten.
 4. Bei passenden Preisen genau ein Teil kaufen. C-Bills, Inventar und nach erneutem Öffnen den Bestand auf beiden PCs vergleichen. Bei unklarer Abbuchung sofort stoppen und den Kauf nicht wiederholen.
 
 | Anzeige im Client-Slot | Nächster Schritt |
 |---|---|
-| `B22 - LOADING HOST MARKET` | Auf die Antwort warten. Bei längerem Stillstand den genauen Verlauf festhalten. |
-| `B22 - HOST MARKET UNAVAILABLE` | Berechtigungen und Reservierung prüfen. Das Mechlab schließen und nach kurzer Pause neu öffnen. |
-| `B22 - HOST MARKET EMPTY` | Der Host hat für diese Kategorie keine vorrätigen Einträge geliefert. Im gleichen System gegenprüfen. |
-| `B22 - NO SLOT MATCH / … HOST ITEMS` | Die Daten sind angekommen. Anzahl, Slot und Hostangebot festhalten. |
-| Nur `NO VALID WEAPONS` | Auf beiden PCs Build 22 und die aktive Ladereihenfolge prüfen. Den genauen Slot und beide Ansichten festhalten. |
+| Slot-Titel ohne **[B23]** | Die lokale Bridge-Prüfung auf diesem PC ausführen. Aktive Mods und Priorität prüfen. |
+| **[B23]** und nur `NO VALID WEAPONS` | Festhalten, auf welchem PC der Standardtext stehen bleibt. |
+| `B23 - NO PLAYER CONTROLLER` oder `NO REFIT SESSION` | Beitritt vollständig abwarten, Mechlab schließen und erneut öffnen. |
+| `B23 - CHECK MECH / ACCESS` | Der Host hat die Reservierung abgelehnt. Arbeitsauftrag, Spielberechtigungen und andere Bearbeiter prüfen. |
+| `B23 - SYSTEM UNAVAILABLE` oder `SYSTEM CHANGED` | Ort, Reise, Missionsbereitschaft und Zeitfortschritt prüfen. |
+| `B23 - LOADING HOST MARKET` | Auf die Antwort warten. Bei längerem Stillstand den genauen Verlauf festhalten. |
+| `B23 - HOST MARKET UNAVAILABLE` | Kaufoption und Reservierung prüfen. Das Mechlab schließen und nach kurzer Pause neu öffnen. |
+| `B23 - HOST MARKET EMPTY` | Der Host hat für diese Kategorie keine vorrätigen Einträge geliefert. Im gleichen System gegenprüfen. |
+| `B23 - NO SLOT MATCH / … HOST ITEMS` | Die Daten sind angekommen. Anzahl, Slot und Hostangebot festhalten. |
 
 ## Sternenkarte testen
 
