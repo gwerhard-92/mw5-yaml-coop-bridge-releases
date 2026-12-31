@@ -14,19 +14,23 @@ small{display:block;margin-top:1rem;color:#b5c6da}code{color:#d9e8fe}
 </style>
 <main>
 <strong>MW5 MERCENARIES · KOOP</strong>
-<h1>Ist die richtige Bridge aktiv?</h1>
-<p>Öffne in MW5 über <b>Mods → Open Mod Folder</b> den Modordner. Wähle hier den gesamten Ordner <code>Mods</code> aus. Führe die Prüfung auf beiden PCs aus und vergleiche die Ergebnisse.</p>
-<section><label>Lokaler Modordner<input id="mods" type="file" webkitdirectory multiple></label>
+<h1>Welche Bridge ist eingerichtet?</h1>
+<p>Wähle auf jedem PC den Ordner <code>MW5Mercs\Mods</code> aus. Er enthält die Datei <code>modlist.json</code>. Vergleicht die beiden Ergebnisse.</p>
+<section><label>1. Modordner auswählen<input id="mods" type="file" webkitdirectory multiple></label>
+<label>2. Optional bei Steam Workshop – YAML-Version prüfen<input id="workshop" type="file" accept=".json"></label>
+<small>Wähle in der Steam-Bibliothek unter <code>steamapps\workshop\content\784080\2549720490</code> die Datei <code>mod.json</code>. Bei lokal installiertem YAML genügt Schritt 1.</small>
 <small>Der Browser kann „Hochladen“ anzeigen. Die Prüfung läuft offline. Sie liest Modlisten, Modbeschreibungen und die Bridge-PAK. Die Seite sendet keine Daten und ändert keine Dateien.</small></section>
 <pre id="result" aria-live="polite">Noch kein Ordner ausgewählt.</pre>
-<p>Prüfe nach einem Neustart im Spiel auch den Slot-Titel. Er sollte bei Build 23 mit <strong>[B23]</strong> beginnen. Die Dateien auf der Festplatte allein zeigen nicht, welches Widget gerade im Spiel läuft.</p>
+<p>Bei geschlossenem MW5 die Auswahl in MW5-LOC mit <b>Apply</b> übernehmen. Spiel starten und einen Energieplatz anklicken. Steht direkt über <b>INVENTORY</b> vor <b>EQUIPPING TO ENERGY SLOT</b> die passende Kennung <strong>[B23]</strong> oder <strong>[B24]</strong>? Erst der Titel bestätigt die Bridge im geöffneten Slot.</p>
 </main>
 <script>
 'use strict';
-const known={"6A55ADEB64B3A0DC667C6EA8BCC7AF3BE47EF7570A26C7F3AE6781522FD3D93E":20,"8D06463D5188A371693B0CA540986C3672862D0EE0A3AB4245F906E2361B8E14":21,"86AB2D21021C38A2B549AEA6C017E9B561B1C153FBBDE8B3149828E62E59F036":22,"E4F76358AFF6972A158631A6B35920F71178CEE17F36DC5C6248DE473803F237":23};
-async function inspectMods(files){
+const known={"6A55ADEB64B3A0DC667C6EA8BCC7AF3BE47EF7570A26C7F3AE6781522FD3D93E":20,"8D06463D5188A371693B0CA540986C3672862D0EE0A3AB4245F906E2361B8E14":21,"86AB2D21021C38A2B549AEA6C017E9B561B1C153FBBDE8B3149828E62E59F036":22,"E4F76358AFF6972A158631A6B35920F71178CEE17F36DC5C6248DE473803F237":23,"9AF5C01DFACA27D3C9AF5C3EFA33F6808E995E4AB8F2632CF6BA4027DB2AC20C":24};
+async function inspectMods(files,workshopFile){
   const mods=['YetAnotherMechlab','CoopUnlocked','ModOptions','YamlCoopBridge'];
-  const builds=[3581,9,38,23];
+  const builds=[3581,9,38];
+  let bridgeBuild=null;
+  const workshopId='2549720490';
   const out=[],problems=[],entries=new Map();
   for(const f of files){
     const p=f.webkitRelativePath.split('/').slice(1).join('/').toLowerCase();
@@ -34,61 +38,83 @@ async function inspectMods(files){
     if(entries.has(p))problems.push('Doppelter Dateipfad im Ordner.');
     entries.set(p,f);
   }
-  async function json(p){
-    const f=entries.get(p);
+  async function json(f){
     if(!f||f.size>8*1024*1024)return null;
     try{return JSON.parse((await f.text()).replace(/^\uFEFF/,''))}catch{return null}
   }
   const get=(o,key)=>Object.entries(o||{}).find(([name])=>name.toLowerCase()===key.toLowerCase())?.[1];
-  const config=await json('modlist.json');
+  const active=s=>typeof s==='boolean'?s:(get(s,'bEnabled')??get(s,'enabled'));
+  const config=await json(entries.get('modlist.json'));
   const status=get(config,'modStatus')??config;
   if(!config)problems.push('modlist.json fehlt oder ist unlesbar. Den Ordner Mods auswählen.');
+  const workshop=get(status,workshopId),local=get(status,mods[0]);
+  const useWorkshop=active(workshop)===true||(workshop!=null&&local==null);
+  if(active(workshop)===true&&active(local)===true)problems.push('YAML ist lokal und im Workshop aktiv. In MW5-LOC nur eine Variante aktivieren.');
   const orders=[];
   for(const [i,name] of mods.entries()){
-    const data=await json(name.toLowerCase()+'/mod.json');
-    if(!data){problems.push(name+' fehlt oder liegt im falschen Unterordner.');continue}
-    const s=get(status,name);
-    const enabled=typeof s==='boolean'?s:(get(s,'bEnabled')??get(s,'enabled'));
+    const steam=i===0&&useWorkshop;
+    const data=await json(steam?workshopFile:entries.get(name.toLowerCase()+'/mod.json'));
+    const s=steam?workshop:get(status,name);
+    const enabled=active(s);
     const state=enabled===true?'aktiv':enabled===false?'aus':'Aktivität unbekannt';
-    const explicit=get(s,'loadOrder');
+    const explicit=get(s,'loadOrder')??get(s,'defaultLoadOrder');
     const order=explicit??get(data,'defaultLoadOrder');
-    const build=get(data,'buildNumber');
-    out.push(name+' · '+state+' · Build '+(Number.isInteger(build)?build:'?')+' · '+(explicit==null?'Standard ':'LO ')+(Number.isInteger(order)?order:'?'));
+    const valid=steam?get(data,'displayName')==='Yet Another Mechlab':!!data;
+    const build=valid?get(data,'buildNumber'):null;
+    const version=valid?get(data,'version'):null;
+    const label=i===0?'YAML '+(steam?'(Workshop)':'(lokal)'):name;
+    const release=i===0&&typeof version==='string'&&/^\d+(\.\d+){2,3}$/.test(version)?version+' · ':'';
+    out.push(label+' · '+state+' · '+release+'Build '+(Number.isInteger(build)?build:'?')+' · '+(explicit==null?'Standard ':'LO ')+(Number.isInteger(order)?order:'?'));
     if(enabled!==true)problems.push(name+' in MW5-LOC prüfen.');
-    if(build!==builds[i])problems.push(name+' benötigt Build '+builds[i]+'.');
-    if(i===0&&get(data,'version')!=='0.99.4.5')problems.push('YAML 0.99.4.5 benötigt.');
+    if(steam&&!valid)problems.push(workshopFile?'Falsche oder unlesbare Workshop-Datei. Bitte die mod.json von YAML wählen.':'Workshop-Version offen. In Schritt 2 die mod.json von YAML wählen.');
+    else if(!data)problems.push(name+' fehlt oder liegt im falschen Unterordner.');
+    else if(i===0){
+      if(version!=='0.99.4.5'||build!==builds[i])problems.push('Die Basis von Build 23 und 24 ist YAML 0.99.4.5 (3581). Bei abweichender Version ist die Kompatibilität offen.');
+    }else if(name==='YamlCoopBridge')bridgeBuild=build;
+    else if(build!==builds[i])problems.push(name+' benötigt Build '+builds[i]+'.');
+    if(name==='YamlCoopBridge'){
+      const paths=get(s,'cachedPakPaths');
+      if(paths!=null&&(!Array.isArray(paths)||paths.length!==1||typeof paths[0]!=='string'||
+        !/(^|\/)mods\/yamlcoopbridge\/paks\/yamlcoopbridge\.pak$/i.test(paths[0].replaceAll('\\','/'))))
+        problems.push('Bridge-PAK-Pfad in modlist.json prüfen und das Profil mit MW5-LOC erneut anwenden.');
+    }
     orders.push(order);
   }
   if(orders.length===4&&orders.every(Number.isInteger)){
     if(orders.some((n,i)=>i>0&&n<=orders[i-1]))problems.push('Ladereihenfolge prüfen. Die Bridge benötigt die höchste Priorität.');
   }else problems.push('Reihenfolge in MW5-LOC abgleichen.');
-  const other=Object.entries(status||{}).filter(([id,o])=>!mods.some(n=>n.toLowerCase()===id.toLowerCase())&&
-    (o===true||(get(o,'bEnabled')??get(o,'enabled'))===true));
+  const other=Object.entries(status||{}).filter(([id,o])=>id!==workshopId&&!mods.some(n=>n.toLowerCase()===id.toLowerCase())&&active(o)===true);
   if(other.length)problems.push('Weitere aktive Einträge prüfen ('+other.length+').');
   const candidates=[...entries.keys()].filter(p=>p.endsWith('/yamlcoopbridge.pak'));
   const pak=entries.get('yamlcoopbridge/paks/yamlcoopbridge.pak');
   if(candidates.length>1)problems.push('Mehrere Bridge-PAKs im Modordner gefunden.');
-  if(!pak||pak.size>16*1024*1024)problems.push('Bridge-PAK fehlt am erwarteten Ort oder ist ungewöhnlich groß.');
+  if(!pak||pak.size>16*1024*1024)problems.push('Fehlende oder zu große Datei unter Mods\\YamlCoopBridge\\Paks\\YamlCoopBridge.pak.');
+  else if(Object.keys(known).length===0)problems.push('Vorlage ohne Prüfsummen. Bitte die erzeugte MW5-Bridge-Check.html öffnen.');
   else{
     const digest=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await pak.arrayBuffer()))]
       .map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
     const version=known[digest];
     out.push('Bridge-PAK · '+(version?'Build '+version:'unbekannt')+' · '+digest.slice(0,12));
-    if(version!==23)problems.push('Bridge-Ordner vollständig durch Build 23 ersetzen.');
+    if(![23,24].includes(version))problems.push('Alte Bridge außerhalb von Mods sichern und durch das gemeinsame Testpaket ersetzen.');
+    else if(version!==bridgeBuild)problems.push('Build in mod.json und Bridge-PAK stimmen nicht überein.');
+    if(version===24)out.push('Vorabversion · erwartet [B24] am Slot');
   }
-  out.push('',...(problems.length?problems:['Die geprüften Angaben passen zu Build 23.']));
-  out.push('Priorität von niedrig nach hoch','YAML → Continued → Mod Options → Bridge');
+  out.push('',...(problems.length?problems:['Die geprüften Angaben passen zu Build '+bridgeBuild+'.']));
+  out.push('Host-Prioritäten von niedrig nach hoch','YAML 5 → Continued 9 → Mod Options 13 → Bridge 14');
   return out.join('\n');
 }
 let generation=0;
-const input=document.getElementById('mods'),report=document.getElementById('result');
-input.addEventListener('change',async()=>{
+const input=document.getElementById('mods'),workshop=document.getElementById('workshop'),report=document.getElementById('result');
+async function check(){
   const current=++generation;
+  if(!input.files.length){report.textContent='Bitte den Mods-Ordner auswählen.';return}
   report.textContent='Prüfe Dateien …';
   try{
-    const result=await inspectMods([...input.files]);
+    const result=await inspectMods([...input.files],workshop.files[0]);
     if(current===generation)report.textContent=result;
   }catch{if(current===generation)report.textContent='Dateien konnten nicht gelesen werden. Bitte in aktuellem Chrome oder Edge öffnen und den Mods-Ordner wählen.'}
-});
+}
+input.addEventListener('change',check);
+workshop.addEventListener('change',check);
 </script>
 </html>
