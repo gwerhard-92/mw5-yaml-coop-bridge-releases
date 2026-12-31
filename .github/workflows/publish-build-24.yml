@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   publish:
-    if: github.repository == 'gwerhard-92/mw5-yaml-coop-bridge-releases' && github.event.before == '57b425883950d5d4911af2ad896514c1195bcb72'
+    if: github.repository == 'gwerhard-92/mw5-yaml-coop-bridge-releases' && github.event.before == '3780e7aa5446e4b043c058dada71ad59af0bbfa9'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -22,7 +22,7 @@ jobs:
         run: |
           set -euo pipefail
           asset='YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip'
-          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/downloads/$asset?ref=57b425883950d5d4911af2ad896514c1195bcb72" > "$asset"
+          gh api "repos/$GH_REPO/git/blobs/4b8bba1b40b92d8bc32280b5e31c1e69fc646c55" --jq .content | base64 --decode > "$asset"
           echo '484ae659763f1d7d760b90a0ff811c9e8fe5a50d139d9ff1855b43b5ff309e06  YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip' | sha256sum --check
           cat > notes.md <<'END_RELEASE_NOTES'
           **Vorabversion für den Clientfehler `B23 - NO PLAYER CONTROLLER`.** Das Mechlab und die Slot-Auswahl verwenden jetzt den lokalen Controller von MW5. Die Kaufprüfung beim Host und die Sternenkarte bleiben unverändert.
