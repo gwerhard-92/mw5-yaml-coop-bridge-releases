@@ -1,42 +1,35 @@
 # YAML Co-op Bridge für MechWarrior 5: Mercenaries
 
-**[Build 25 für Career erstellen](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.19/MW5-Bridge-Build25-Career.html)** · [Vorabversion](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0-alpha.19) · [Build 24 als Basis und zum Zurückwechseln](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.18/YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip) · [Ältere Builds](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases)
+**Version 0.3.0 · Build 25** · [Release auf GitHub](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/tag/v0.3.0) · [Frühere Versionen](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases)
 
-## Build 25 für den Karrieremodus
+Im Karrieremodus kann der Koop-Client im Mechlab passende Waffen aus dem Markt des Hosts sehen und direkt kaufen. Der Host steuert die Freigabe über **Allow Mechlab purchases**. Build 25 behebt den Fehler `B24 - LOCAL PC CAST FAILED`, der die Marktanfrage zuvor verhindert hat.
 
-Bei **B24 - LOCAL PC CAST FAILED** bricht der Client vor der Marktanfrage ab. Der Karrieremodus verwendet einen eigenen Spielercontroller. Build 25 gibt ihm Zugriff auf die Bridge-Funktionen. Die vorhandenen Prüfungen beim Host und die Sternenkarte bleiben unverändert.
+**Schon auf Build 25?** Die PAK und die Einstellungen sind bytegleich mit 0.3.0-alpha.19. Wenn ihr beide diese Version verwendet, könnt ihr damit weiterspielen. Die neue ZIP hat eine aktualisierte Versionsangabe, einen neuen Anzeigenamen und eine neue Beschreibung.
 
-**Experimenteller Test für die geprüfte Steam-Version.** Die Paketprüfung ist abgeschlossen. Start, Koop, Kauf und der Bildschirm nach einer Mission sind im Spiel noch offen. Verwendet einen entbehrlichen Testspielstand und sichert eure Spielstände separat. Bei Fehlern den Test abbrechen.
+## Download und Installation
 
-### ZIP auf jedem PC offline erstellen
+Jeder Spieler erstellt die ZIP einmal auf seinem eigenen PC. Das Werkzeug arbeitet offline, enthält keine MW5-Spieldateien und verändert die ausgewählten Dateien nicht.
 
-Das [HTML-Werkzeug](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.19/MW5-Bridge-Build25-Career.html) erstellt die ZIP aus den beiden lokalen PAKs. Es enthält keine MW5-Spieldateien und lädt keine Daten hoch. Gebt das Werkzeug weiter. Die erzeugte ZIP bleibt auf eurem eigenen PC.
+1. MW5 vollständig beenden und Spielstände separat sichern. Das **[Werkzeug für Build 25](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0/MW5-Bridge-Build25-Career.html)** herunterladen und lokal in Edge oder Chrome öffnen.
+2. Als erste Datei `MW5Mercs\Content\Paks\MW5Mercs-WindowsNoEditor.pak` auswählen. Das Werkzeug liest vier kurze Abschnitte der Steam-PAK und bricht bei einer unbekannten Version ab.
+3. Die [Basisdateien aus Build 24](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.18/YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip) in einen separaten Ordner entpacken. Als zweite Datei daraus `YamlCoopBridge\Paks\YamlCoopBridge.pak` auswählen. Falls Build 24 schon installiert ist, kann dessen PAK direkt aus dem Modordner gewählt werden. Eine Installation von Build 24 ist dafür nicht nötig.
+4. **ZIP erstellen** und anschließend **Build 25 speichern** anklicken. Den bisherigen Bridge-Ordner außerhalb von `Mods` sichern. Die erzeugte ZIP nach `MW5Mercs\Mods` entpacken. Prüfen, dass `MW5Mercs\Mods\YamlCoopBridge\mod.json` direkt dort liegt.
+5. Die vier Mods in MW5-LOC auf beiden PCs gleich anordnen, **Apply** drücken und MW5 neu starten. Aktiviert nur eine Bridge. Lasst das ursprüngliche Co-op Unlocked und den alten Kompatibilitätspatch deaktiviert.
 
-1. MW5 vollständig beenden. Das Werkzeug herunterladen und lokal in Edge oder Chrome öffnen.
-2. Unter `MW5Mercs\Content\Paks` die Datei `MW5Mercs-WindowsNoEditor.pak` wählen. Das Werkzeug liest vier kurze Abschnitte. Bei unbekannter Version bricht es ab.
-3. Unter `MW5Mercs\Mods\YamlCoopBridge\Paks` die **Build-24-Datei** `YamlCoopBridge.pak` wählen. Alternativ die [ZIP von Build 24](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.18/YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip) außerhalb des Spiels entpacken und die dortige PAK wählen.
-4. **ZIP erstellen** und anschließend **Build 25 speichern** anklicken. Die HTML-Datei gehört nicht in den Modordner. Auf beiden PCs muss die ZIP dieselbe Prüfsumme haben.
+Die beiden HTML-Dateien gehören außerhalb des Modordners. Das [Prüfwerkzeug](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0/MW5-Bridge-Check.html) ist optional. Die automatischen GitHub-Quellcodearchive eignen sich nicht zur Installation.
 
-| Datei | SHA-256 |
-|---|---|
-| Offline-Werkzeug | `083540966c50028dc55bd967b95e8de709ac697680554538b49e24a8c464923b` |
-| Erzeugte ZIP | `422cdaea68fba99e03dda819575826a5eb6ab3f7d228925ca5c671dd1b64f17f` |
-| Bridge-PAK in der ZIP | `319bd41bd44ca58c10befcaccb1d72aed17907d51f3b66285dbf58c3812a0d60` |
+## Getestete Kombination
 
-## Auf beiden PCs installieren
+Der Test lief in der englischen Steam-Version mit Workshop-YAML 0.99.4.6. Beim ASN-21 sah der Client dieselben beiden Laser mit denselben Mengen und Preisen wie der Host. Der Spieler bestätigte den Direktkauf im Mechlab. Für Ausrüstungsslots, die genaue Abrechnung auf beiden PCs, den Missionsabschluss und den erneuten Beitritt steht eine separate Prüfung aus.
 
-Nutzt dieselbe englische Spielversion und dieselben DLCs. Aktiviert für den ersten Test nur diese vier Mods. Die höchste Zahl lädt zuletzt.
+Verwendet dieselbe Spielversion, dieselben DLCs und dieselben Modversionen. Die höchste Zahl hat die höchste Priorität.
 
 | Standard (oLO) | Mod und Download | Version |
 |---:|---|---|
-| 5 | [Yet Another Mechlab (YAML)](https://www.nexusmods.com/mechwarrior5mercenaries/mods/459?tab=files) | 0.99.4.6 · Build 3587 im Test |
+| 5 | [Yet Another Mechlab (YAML)](https://www.nexusmods.com/mechwarrior5mercenaries/mods/459?tab=files) | 0.99.4.6 · Build 3587 |
 | 9 | [Co-op Unlocked Continued](https://www.nexusmods.com/mechwarrior5mercenaries/mods/1449?tab=files) | Build 9 |
 | 13 | [Mod Options](https://www.nexusmods.com/mechwarrior5mercenaries/mods/537?tab=files) | 1.2.2 · Build 38 |
-| 14 | [YAML Co-op Bridge](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.19/MW5-Bridge-Build25-Career.html) | 0.3.0-alpha.19 · Build 25 |
-
-1. Öffnet im Spiel unter **Mods** den Modordner und beendet MW5. Verschiebt alte Bridge-Ordner aus `Mods`. Lasst das ursprüngliche Co-op Unlocked und den alten Kompatibilitätspatch deaktiviert.
-2. Entpackt die lokal erzeugte ZIP direkt nach `MW5Mercs\Mods`. Prüft den Pfad `Mods\YamlCoopBridge\mod.json`. Quellarchive und Editor braucht ihr nicht.
-3. Aktiviert die Mods in eurem Modmanager oder im Spiel. Prüft die Reihenfolge auf beiden PCs und startet MW5 neu.
+| 14 | [YAML Co-op Bridge](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0/MW5-Bridge-Build25-Career.html) | 0.3.0 · Build 25 |
 
 ## Mit MW5 Load Order Configurator
 
@@ -47,7 +40,7 @@ Nutzt dieselbe englische Spielversion und dieselben DLCs. Aktiviert für den ers
 | **Low priority** | YAML → Continued → Mod Options → Bridge |
 | **High priority** | Bridge → Mod Options → Continued → YAML |
 
-**Optionaler Import für den Koop-Test** · Schließt zuvor MW5. Die vier Mods müssen bereits installiert sein.
+**Optionaler Import der Ladereihenfolge** · Schließt zuvor MW5. Die vier Mods müssen bereits installiert sein.
 
 1. Sichert die bisherige Auswahl mit **File → Export load order**. Der Import deaktiviert andere Mods.
 2. Kopiert den gesamten [Inhalt der Importdatei für Build 25](https://raw.githubusercontent.com/gwerhard-92/mw5-yaml-coop-bridge-releases/main/MW5-LOC-Build-25.txt) einschließlich der geschweiften Klammern. Bei YAML aus dem Steam Workshop verwendet stattdessen die [Workshop-Liste für Build 25](https://raw.githubusercontent.com/gwerhard-92/mw5-yaml-coop-bridge-releases/main/MW5-LOC-Build-25-Workshop.txt) mit der ID 2549720490. Wählt **File → Import load order → Paste → Import**.
@@ -55,9 +48,9 @@ Nutzt dieselbe englische Spielversion und dieselben DLCs. Aktiviert für den ers
 
 ## Installation ohne Spielprotokoll prüfen
 
-Die [lokale Bridge-Prüfung](MW5-Bridge-Check.html) auf GitHub mit **Download raw file** herunterladen und die HTML-Datei lokal in Edge oder Chrome öffnen. Den gesamten Ordner **Mods** wählen. Das funktioniert offline. Die Seite vergleicht die Bridge-PAK mit den veröffentlichten Builds 20 bis 25 und zeigt die aus den Moddateien erkennbaren Prioritäten. Bei Workshop-YAML kann zusätzlich die Datei `steamapps\workshop\content\784080\2549720490\mod.json` für die Versionsprüfung ausgewählt werden. Prüft zusätzlich die aktive Reihenfolge in MW5-LOC und die Kennung im Spiel.
+Die [lokale Bridge-Prüfung](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0/MW5-Bridge-Check.html) herunterladen und die HTML-Datei lokal in Edge oder Chrome öffnen. Den gesamten Ordner **Mods** wählen. Das funktioniert offline. Die Seite vergleicht die Bridge-PAK mit den veröffentlichten Builds 20 bis 25 und zeigt die aus den Moddateien erkennbaren Prioritäten. Bei Workshop-YAML kann zusätzlich die Datei `steamapps\workshop\content\784080\2549720490\mod.json` für die Versionsprüfung ausgewählt werden. Prüft zusätzlich die aktive Reihenfolge in MW5-LOC und die Kennung im Spiel.
 
-## Mechlab testen
+## Markt im Mechlab verwenden
 
 1. Der Host erteilt dem Client die Spielberechtigungen und aktiviert **Mod Options → YAML Co-op Bridge → Allow Mechlab purchases**. Den Host-Warenkorb leeren, die Zeit anhalten und keine Mission bereitstellen.
 2. Der Host öffnet z. B. beim ASN-21 im rechten Arm einen **ENERGY SLOT**, merkt sich Angebote, Mengen und Preise und schließt **Edit Loadout**. Den gleichen Mech immer nacheinander öffnen. Die Bridge reserviert ihn für einen Spieler.
@@ -79,13 +72,13 @@ Die [lokale Bridge-Prüfung](MW5-Bridge-Check.html) auf GitHub mit **Download ra
 
 ## Rückkehr zu Build 24
 
-MW5 beenden. Den Ordner von Build 25 aus `Mods` nehmen und den gesicherten Build 24 zurücklegen. In MW5-LOC auf beiden PCs **Apply** drücken. Den Testspielstand getrennt halten.
+MW5 beenden. Den Ordner von Build 25 aus `Mods` nehmen und den gesicherten Build 24 zurücklegen. In MW5-LOC auf beiden PCs **Apply** drücken. Im Karrieremodus kann der Marktfehler mit Build 24 wieder auftreten.
 
 ## Optionaler Gegencheck auf der Sternenkarte
 
 Ein anderes, bereits aufgedecktes System wählen, für das der Host **SET COURSE** sieht. Der Client sollte **SUGGEST LOCATION** sehen. Einmal drücken. Der Host erwartet **Suggested destination** mit Systemnamen, der Client **Suggested to host**. Es darf keine Reise starten und kein Geld abgebucht werden. Zwischen Vorschlägen drei Sekunden warten. Bei **SET COURSE** auf dem Client oder fehlender Meldung beide Ansichten und den Systemnamen festhalten.
 
-## Koop-Kurztest
+## Weitere Funktionen auf einer Spielstandkopie prüfen
 
 Der Host erteilt dem Client die Spielberechtigungen. Unter **Mod Options → YAML Co-op Bridge** zunächst alles ausschalten, dann die jeweilige Funktion einzeln freigeben. **Full Trust** bleibt aus. Piloten und Verträge übernimmt der Host.
 
@@ -101,4 +94,13 @@ Zum Schluss neu beitreten und den Testspielstand neu laden. **Bei Abweichungen s
 
 **Missionsvorschau.** Bei `StarSystemScreen` muss Continued höhere Priorität als YAML haben. Für die lesende Vorschau auf einem aufgedeckten System die Maus über **HOST INTEL** oder **VIEW INTEL** halten. Die leere Vertragsanzeige ist separat offen. Die beiden bekannten Tooltip-Warnungen treten im Editor auch mit unverändertem YAML auf.
 
-Die drei übrigen Mods separat über Nexus beziehen. Danke an cszolee79, trueg und DeadRaiser für YAML, an Bobbert für Co-op Unlocked und Mod Options sowie an ASTR0GHOST und Insane Ruffles für Continued.
+Die übrigen Mods separat beziehen. Bei YAML auch im Steam Workshop nur eine Version aktivieren. Danke an cszolee79, trueg und DeadRaiser für YAML, an Bobbert für Co-op Unlocked und Mod Options sowie an ASTR0GHOST und Insane Ruffles für Continued.
+
+## SHA-256 für Version 0.3.0
+
+| Datei | SHA-256 |
+|---|---|
+| MW5-Bridge-Build25-Career.html | `387fedbd1a1bc347bc9481fb1a84fa810c731b5981b33e4d8c3f364ab8d59663` |
+| MW5-Bridge-Check.html | `2471a98a83b765a9ba5b9a2cff88a814de4c848f96ead3365fba14223e86d290` |
+| Lokal erzeugte ZIP | `d641be559af90465571aa80348c4e38b845e5f944ec48d7efba9b1daab28d91e` |
+| YamlCoopBridge.pak in der ZIP | `319bd41bd44ca58c10befcaccb1d72aed17907d51f3b66285dbf58c3812a0d60` |

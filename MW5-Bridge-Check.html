@@ -21,7 +21,7 @@ small{display:block;margin-top:1rem;color:#b5c6da}code{color:#d9e8fe}
 <small>Wähle in der Steam-Bibliothek unter <code>steamapps\workshop\content\784080\2549720490</code> die Datei <code>mod.json</code>. Bei lokal installiertem YAML genügt Schritt 1.</small>
 <small>Der Browser kann „Hochladen“ anzeigen. Die Prüfung läuft offline. Sie liest Modlisten, Modbeschreibungen und die Bridge-PAK. Die Seite sendet keine Daten und ändert keine Dateien.</small></section>
 <pre id="result" aria-live="polite">Noch kein Ordner ausgewählt.</pre>
-<p>Bei geschlossenem MW5 die Auswahl in MW5-LOC mit <b>Apply</b> übernehmen. Spiel starten und einen Energieplatz anklicken. Direkt über <b>INVENTORY</b> steht die Kennung, für den Karrieretest <strong>[B25]</strong>. Sie bestätigt das Slot-Fenster. Ob der Host die Marktdaten liefert, zeigt erst die Liste unter <b>MARKET</b>.</p>
+<p>Bei geschlossenem MW5 die Auswahl in MW5-LOC mit <b>Apply</b> übernehmen. Spiel starten und einen Energieplatz anklicken. Bei Build 25 steht direkt über <b>INVENTORY</b> die Kennung <strong>[B25]</strong>. Ob der Host die Marktdaten liefert, zeigt die Liste unter <b>MARKET</b>.</p>
 </main>
 <script>
 'use strict';
@@ -29,7 +29,7 @@ const known={"6A55ADEB64B3A0DC667C6EA8BCC7AF3BE47EF7570A26C7F3AE6781522FD3D93E":
 async function inspectMods(files,workshopFile){
   const mods=['YetAnotherMechlab','CoopUnlocked','ModOptions','YamlCoopBridge'];
   const builds=[3581,9,38];
-  let bridgeBuild=null;
+  let bridgeBuild=null,bridgeVersion=null;
   let yaml3587=false;
   const workshopId='2549720490';
   const out=[],problems=[],entries=new Map();
@@ -72,7 +72,7 @@ async function inspectMods(files,workshopFile){
     else if(i===0){
       yaml3587=version==='0.99.4.6'&&build===3587;
       if(!yaml3587&&(version!=='0.99.4.5'||build!==builds[i]))problems.push('Die Basis ist YAML 0.99.4.5 (3581). Bei abweichender Version ist die Kompatibilität offen.');
-    }else if(name==='YamlCoopBridge')bridgeBuild=build;
+    }else if(name==='YamlCoopBridge'){bridgeBuild=build;bridgeVersion=version}
     else if(build!==builds[i])problems.push(name+' benötigt Build '+builds[i]+'.');
     if(name==='YamlCoopBridge'){
       const paths=get(s,'cachedPakPaths');
@@ -100,9 +100,14 @@ async function inspectMods(files,workshopFile){
     if(![23,24,25].includes(version))problems.push('Alte Bridge außerhalb von Mods sichern und durch das gemeinsame Testpaket ersetzen.');
     else if(version!==bridgeBuild)problems.push('Build in mod.json und Bridge-PAK stimmen nicht überein.');
     if(version===24)out.push('Vorabversion · erwartet [B24] am Slot');
-    if(version===25)out.push('Karrieretest · erwartet [B25] am Slot');
+    if(version===25){
+      out.push('Karrieremodus · erwartet [B25] am Slot');
+      if(bridgeVersion==='0.3.0')out.push('Offizielle Version 0.3.0');
+      else if(bridgeVersion==='0.3.0-alpha.19')out.push('Version 0.3.0-alpha.19 · gleiche PAK wie 0.3.0');
+      else problems.push('Versionsangabe der Bridge in mod.json prüfen.');
+    }
     if(yaml3587){
-      if(version===25)out.push('YAML 3587 · statisch geprüft, Spieltest offen.');
+      if(version===25)out.push('YAML 3587 · Marktanzeige und Direktkauf im Karriere-Koop bestätigt.');
       else problems.push('Basis ist YAML 0.99.4.5 (3581). Bei anderer Version ist die Kompatibilität offen.');
     }
   }
