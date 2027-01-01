@@ -1,0 +1,55 @@
+name: Publish Build 25 v0.3.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-build-25.yml']
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'gwerhard-92/mw5-yaml-coop-bridge-releases' && github.event.before == '88076c20c6102cba09af09d994adc9b6e171fa32'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_REPO: gwerhard-92/mw5-yaml-coop-bridge-releases
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify the approved HTML files and publish v0.3.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/git/blobs/ff3e5f115f8ee84910504e01c459c2d27fc1069f" --jq .content | base64 --decode > 'MW5-Bridge-Build25-Career.html'
+          echo '387fedbd1a1bc347bc9481fb1a84fa810c731b5981b33e4d8c3f364ab8d59663  MW5-Bridge-Build25-Career.html' | sha256sum --check
+          gh api "repos/$GH_REPO/git/blobs/21ded2d2e36cb6580bfdbd2dfbd12a30ce8d9a22" --jq .content | base64 --decode > 'MW5-Bridge-Check.html'
+          echo '2471a98a83b765a9ba5b9a2cff88a814de4c848f96ead3365fba14223e86d290  MW5-Bridge-Check.html' | sha256sum --check
+          cat > notes.md <<'END_RELEASE_NOTES'
+          **Build 25 · Version 0.3.0** behebt den leeren Mechlab-Markt für den Koop-Client im Karrieremodus. Der Client sieht wieder die Waffenangebote des Hosts und kann sie mit dessen Freigabe direkt kaufen.
+
+          **[Build 25 herunterladen](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0/MW5-Bridge-Build25-Career.html)** · [Anleitung und Ladereihenfolge](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/blob/v0.3.0/README.md) · [Installation prüfen](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0/MW5-Bridge-Check.html)
+
+          ### Installation auf beiden PCs
+
+          1. MW5 beenden und Spielstände sichern. `MW5-Bridge-Build25-Career.html` lokal in Edge oder Chrome öffnen.
+          2. `MW5Mercs\Content\Paks\MW5Mercs-WindowsNoEditor.pak` und die `YamlCoopBridge.pak` aus der entpackten [Build-24-ZIP](https://github.com/gwerhard-92/mw5-yaml-coop-bridge-releases/releases/download/v0.3.0-alpha.18/YamlCoopBridge-Build24-LocalController-Alpha-9AF5C01DFACA.zip) auswählen. Die ZIP von Build 24 dient nur als Eingabe. Bei bereits installiertem Build 24 reicht dessen PAK.
+          3. **ZIP erstellen** und **Build 25 speichern** anklicken. Den bisherigen Bridge-Ordner außerhalb von `Mods` sichern und die neue ZIP nach `MW5Mercs\Mods` entpacken.
+          4. In MW5-LOC von niedriger zu hoher Priorität YAML, Continued, Mod Options, Bridge anordnen und **Apply** drücken. Der Host aktiviert **Allow Mechlab purchases**. Den gleichen Mech nacheinander öffnen und auf **[B25]** achten.
+
+          Das HTML-Werkzeug erzeugt die ZIP offline aus lokalen Dateien. Bei bereits auf beiden PCs funktionierender Version **0.3.0-alpha.19** ist keine Neuinstallation nötig. Die Spiel-PAK der Bridge und die Mod-Options-Datei sind identisch.
+
+          ### Prüfumfang
+
+          Im Karriere-Koop mit Workshop-YAML 0.99.4.6 wurden Waffenangebote, Preise, Mengen und ein Direktkauf im Mechlab bestätigt. 21 gezielte Offline-Tests bestanden. Ausrüstungsslots, exakter Kontenabgleich, Missionsabschluss und erneuter Beitritt bleiben separat zu prüfen.
+
+          ## SHA-256 für Version 0.3.0
+
+          | Datei | SHA-256 |
+          |---|---|
+          | MW5-Bridge-Build25-Career.html | `387fedbd1a1bc347bc9481fb1a84fa810c731b5981b33e4d8c3f364ab8d59663` |
+          | MW5-Bridge-Check.html | `2471a98a83b765a9ba5b9a2cff88a814de4c848f96ead3365fba14223e86d290` |
+          | Lokal erzeugte ZIP | `d641be559af90465571aa80348c4e38b845e5f944ec48d7efba9b1daab28d91e` |
+          | YamlCoopBridge.pak in der ZIP | `319bd41bd44ca58c10befcaccb1d72aed17907d51f3b66285dbf58c3812a0d60` |
+          END_RELEASE_NOTES
+          gh release create 'v0.3.0' 'MW5-Bridge-Build25-Career.html' 'MW5-Bridge-Check.html' --repo "$GH_REPO" --target '88076c20c6102cba09af09d994adc9b6e171fa32' --latest=true --title 'YAML Co-op Bridge v0.3.0 · Build 25' --notes-file notes.md
